@@ -2,7 +2,6 @@
  * Core renders one row per track for every playlist, open or not, and repeats that on every play, stop or edit.
  * This leaves the rows of closed playlists out and builds them when the playlist is opened or matches a search.
  */
-const ROW = "templates/sidebar/tabs/playlist/sound-partial.hbs";
 /** Rows shown per closed playlist while searching. Opening the playlist shows the rest. */
 const SEARCH_ROWS = 100;
 
@@ -11,22 +10,22 @@ Hooks.once("setup", () => {
   const Base = CONFIG.ui.playlists;
 
   CONFIG.ui.playlists = class LazyPlaylistDirectory extends Base {
-    /** Row contexts from the latest render, by playlist id. */
-    #rows = new Map();
+    /** Playlist contexts from the latest render, with all their rows, by playlist id. */
+    #contexts = new Map();
 
     /** The search in effect, or null. */
     #search = null;
 
     /** @inheritDoc */
     async _prepareContext(options) {
-      await foundry.applications.handlebars.getTemplate(ROW); // so rows can be built synchronously later
+      await foundry.applications.handlebars.getTemplate(this.constructor._entryPartial); // so rows can be built synchronously later
       return super._prepareContext(options);
     }
 
     /** @inheritDoc */
     _preparePlaylistContext(root, playlist) {
       const context = super._preparePlaylistContext(root, playlist);
-      this.#rows.set(playlist.id, context.sounds);
+      this.#contexts.set(playlist.id, context);
       return context.expanded ? context : { ...context, sounds: [] };
     }
 
@@ -67,18 +66,21 @@ Hooks.once("setup", () => {
      */
     #fill(entry, predicate) {
       const list = entry.querySelector(".playlist-sounds");
-      const rows = this.#rows.get(entry.dataset.entryId) ?? [];
-      if ( !list ) return;
+      const context = this.#contexts.get(entry.dataset.entryId);
+      if ( !list || !context ) return;
+      const rows = context.sounds;
       if ( !predicate && (list.querySelectorAll(":scope > .sound").length === rows.length) ) return;
       const wanted = predicate ? rows.filter(predicate) : rows;
       const shown = predicate ? wanted.slice(0, SEARCH_ROWS) : wanted;
-      const template = Handlebars.partials[ROW];
-      const runtime = { allowProtoMethodsByDefault: true, allowProtoPropertiesByDefault: true };
-      list.innerHTML = shown.map((row) => template({ ...row, playback: false }, runtime)).join("");
+      // Render through the playlist template in use, so rows look right when another module has replaced it.
+      const holder = document.createElement("template");
+      holder.innerHTML = Handlebars.partials[this.constructor._entryPartial]({ ...context, sounds: shown },
+        { allowProtoMethodsByDefault: true, allowProtoPropertiesByDefault: true });
+      list.replaceChildren(...(holder.content.querySelector(".playlist-sounds")?.children ?? []));
       if ( shown.length < wanted.length ) {
         const more = document.createElement("li");
         more.className = "lazy-playlists-more";
-        more.textContent = `${wanted.length - shown.length} more. Keep typing to narrow the search.`;
+        more.textContent = `+${(wanted.length - shown.length).toLocaleString(game.i18n.lang)}`;
         list.append(more);
       }
       // Same drag source as core. The drop target on the directory itself is already bound.

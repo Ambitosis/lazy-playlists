@@ -2,9 +2,27 @@
   "id": "lazy-playlists",
   "title": "Lazy Playlists",
   "description": "Stops the Playlists sidebar freezing in worlds with thousands of tracks. Track rows are only built for playlists that are open or match a search.",
-  "version": "0.1.0",
-  "authors": [{ "name": "Ambitosis", "url": "https://github.com/Ambitosis" }],
-  "compatibility": { "minimum": "14", "verified": "14.365" },
-  "esmodules": ["scripts/main.mjs"],
-  "styles": ["styles/lazy-playlists.css"]
+  "version": "0.1.1",
+  "authors": [
+    {
+      "name": "Ambitosis",
+      "url": "https://github.com/Ambitosis"
+    }
+  ],
+  "license": "MIT",
+  "url": "https://github.com/Ambitosis/lazy-playlists",
+  "bugs": "https://github.com/Ambitosis/lazy-playlists/issues",
+  "readme": "https://github.com/Ambitosis/lazy-playlists#readme",
+  "manifest": "https://github.com/Ambitosis/lazy-playlists/releases/latest/download/module.json",
+  "download": "https://github.com/Ambitosis/lazy-playlists/releases/download/v0.1.1/lazy-playlists.zip",
+  "compatibility": {
+    "minimum": "14",
+    "verified": "14.371"
+  },
+  "esmodules": [
+    "scripts/main.mjs"
+  ],
+  "styles": [
+    "styles/lazy-playlists.css"
+  ]
 }
